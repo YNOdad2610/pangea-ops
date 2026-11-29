@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 
@@ -11,6 +11,37 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"password" | "magic">("password");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Emailed links can arrive with tokens after "#" (Supabase's older link style),
+  // or with ?error=... from the callback. Handle both here.
+  useEffect(() => {
+    const qs = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const err = qs.get("error") || hash.get("error_description");
+    if (err) {
+      setMode("magic");
+      setMsg(`${err} Request a new sign-in link below.`);
+    }
+    const access_token = hash.get("access_token");
+    const refresh_token = hash.get("refresh_token");
+    if (access_token && refresh_token) {
+      const linkType = hash.get("type");
+      setBusy(true);
+      setMsg("Signing you in…");
+      supabase()
+        .auth.setSession({ access_token, refresh_token })
+        .then(({ error }) => {
+          if (error) {
+            setMsg(error.message);
+            setBusy(false);
+            return;
+          }
+          window.history.replaceState(null, "", window.location.pathname);
+          router.replace(linkType === "invite" || linkType === "recovery" ? "/settings" : "/boards");
+          router.refresh();
+        });
+    }
+  }, [router]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
