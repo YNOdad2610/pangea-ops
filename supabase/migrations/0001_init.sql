@@ -266,3 +266,12 @@ insert into public.pipeline_stages (name, color, position, is_won, is_lost) valu
   ('Negotiation',   '#ff7575', 5, false, false),
   ('Won',           '#00c875', 6, true,  false),
   ('Lost',          '#333333', 7, false, true);
+
+-- ───────────────────────── Privileges ─────────────────────────
+-- Newer Supabase projects don't grant table access to API roles by default.
+-- Signed-in users get table access; RLS above still decides which rows. anon gets nothing.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant usage, select on sequences to authenticated;
