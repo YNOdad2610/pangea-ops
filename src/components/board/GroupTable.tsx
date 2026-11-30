@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  ArrowRightLeft,
   ChevronDown,
   ChevronRight,
   Copy,
@@ -15,6 +16,7 @@ import {
 import Popover from "@/components/ui/Popover";
 import Cell from "./Cell";
 import ColumnHeader, { MenuBtn } from "./ColumnHeader";
+import MoveToBoardDialog from "./MoveToBoardDialog";
 import { COLUMN_TYPES, GROUP_COLORS } from "@/lib/defaults";
 import type { BoardColumn, BoardGroup, Item } from "@/lib/types";
 import type { BoardApi } from "./useBoard";
@@ -199,6 +201,7 @@ function Row({
 }) {
   const [menu, setMenu] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
+  const [boardMove, setBoardMove] = useState(false);
   const [name, setName] = useState(item.name);
   const [editing, setEditing] = useState(false);
   // keep in sync with realtime updates when not editing
@@ -235,6 +238,9 @@ function Row({
                 <MenuBtn icon={<FolderInput size={14} />} onClick={() => setMoveOpen(true)}>
                   Move to group
                 </MenuBtn>
+                <MenuBtn icon={<ArrowRightLeft size={14} />} onClick={() => (setMenu(false), setBoardMove(true))}>
+                  Move to board…
+                </MenuBtn>
                 <MenuBtn icon={<Copy size={14} />} onClick={() => (setMenu(false), api.duplicateItem(item.id))}>
                   Duplicate
                 </MenuBtn>
@@ -267,6 +273,7 @@ function Row({
                 ))
             )}
           </Popover>
+          {boardMove && <MoveToBoardDialog item={item} api={api} onClose={() => setBoardMove(false)} />}
         </div>
         <input
           className="min-w-0 flex-1 bg-transparent px-1 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-indigo-400"

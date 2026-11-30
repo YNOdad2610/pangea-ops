@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Handshake, Trash2, X } from "lucide-react";
+import { ArrowRightLeft, Handshake, Trash2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { Avatar, useTeam } from "@/lib/team";
 import Cell from "./Cell";
+import MoveToBoardDialog from "./MoveToBoardDialog";
 import type { Deal, Item, ItemUpdate } from "@/lib/types";
 import type { BoardApi } from "./useBoard";
 
@@ -25,6 +26,7 @@ export default function ItemPanel({
   const [body, setBody] = useState("");
   const [deals, setDeals] = useState<Pick<Deal, "id" | "name">[]>([]);
   const [tab, setTab] = useState<"updates" | "fields">("updates");
+  const [boardMove, setBoardMove] = useState(false);
 
   useEffect(() => {
     const sb = supabase();
@@ -76,7 +78,7 @@ export default function ItemPanel({
         className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start gap-2 border-b border-slate-200 p-5">
+        <div className="flex items-start gap-2 border-b border-slate-200 p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:p-5">
           <div className="flex-1">
             <div className="mb-1 text-xs font-medium" style={{ color: group?.color }}>
               {group?.name}
@@ -105,7 +107,27 @@ export default function ItemPanel({
           </button>
         </div>
 
-        <div className="flex gap-4 border-b border-slate-200 px-5 text-sm">
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-2 text-sm sm:px-5">
+          <span className="text-slate-500">Group</span>
+          <select
+            className="input w-auto max-w-[60%] py-1"
+            value={item.group_id}
+            onChange={(e) => api.updateItem(item.id, { group_id: e.target.value, position: Date.now() / 1e6 })}
+          >
+            {[...api.groups]
+              .sort((a, b) => a.position - b.position)
+              .map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+          </select>
+          <button className="btn btn-ghost ml-auto py-1" onClick={() => setBoardMove(true)}>
+            <ArrowRightLeft size={14} /> Move to board
+          </button>
+        </div>
+
+        <div className="flex gap-4 border-b border-slate-200 px-4 text-sm sm:px-5">
           {(["updates", "fields"] as const).map((t) => (
             <button
               key={t}
@@ -119,12 +141,12 @@ export default function ItemPanel({
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5">
           {tab === "fields" && (
             <div className="space-y-3">
               {api.columns.map((c) => (
                 <div key={c.id} className="flex items-center gap-3">
-                  <div className="w-32 shrink-0 text-sm text-slate-500">{c.name}</div>
+                  <div className="w-24 shrink-0 text-sm text-slate-500 sm:w-32">{c.name}</div>
                   <div className="h-9 flex-1 overflow-hidden rounded border border-slate-200">
                     <Cell
                       column={c}
@@ -136,7 +158,7 @@ export default function ItemPanel({
                 </div>
               ))}
               <div className="flex items-center gap-3 border-t border-slate-100 pt-3">
-                <div className="flex w-32 shrink-0 items-center gap-1 text-sm text-slate-500">
+                <div className="flex w-24 shrink-0 items-center gap-1 text-sm text-slate-500 sm:w-32">
                   <Handshake size={14} /> CRM deal
                 </div>
                 <select
@@ -153,7 +175,7 @@ export default function ItemPanel({
                 </select>
               </div>
               {item.deal_id && (
-                <Link href={`/crm/deals/${item.deal_id}`} className="ml-36 text-sm text-indigo-600 hover:underline">
+                <Link href={`/crm/deals/${item.deal_id}`} className="ml-28 text-sm sm:ml-36 text-indigo-600 hover:underline">
                   Open deal →
                 </Link>
               )}
@@ -186,7 +208,7 @@ export default function ItemPanel({
                     <span className="font-medium">{u.author_id ? byId[u.author_id]?.full_name : "Someone"}</span>
                     <span className="text-xs text-slate-400">{new Date(u.created_at).toLocaleString()}</span>
                     <button
-                      className="ml-auto text-slate-300 opacity-0 hover:text-red-500 group-hover:opacity-100"
+                      className="ml-auto text-slate-300 hover:text-red-500 sm:opacity-0 sm:group-hover:opacity-100"
                       onClick={() => removeUpdate(u.id)}
                     >
                       <Trash2 size={14} />
@@ -202,6 +224,9 @@ export default function ItemPanel({
           )}
         </div>
       </div>
+      {boardMove && (
+        <MoveToBoardDialog item={item} api={api} onClose={() => setBoardMove(false)} onMoved={onClose} />
+      )}
     </div>
   );
 }

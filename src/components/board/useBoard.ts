@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { GROUP_COLORS, defaultSettings } from "@/lib/defaults";
+import { mapValuesToBoard } from "@/lib/moveItem";
 import type { Board, BoardColumn, BoardGroup, CellValue, ColumnType, Item, Label } from "@/lib/types";
 
 export function useBoard(boardId: string) {
@@ -176,6 +177,26 @@ export function useBoard(boardId: string) {
     return run(sb().from("items").delete().eq("id", id));
   };
 
+  /** Move an item to another board/group. Updates and the CRM link stay with the item. */
+  const moveItemToBoard = async (id: string, targetBoardId: string, targetGroupId: string) => {
+    const item = items.find((i) => i.id === id);
+    if (!item) return { ok: false, dropped: [] as string[] };
+    const { data: targetCols, error } = await sb().from("board_columns").select("*").eq("board_id", targetBoardId);
+    if (error) {
+      alert(error.message);
+      return { ok: false, dropped: [] as string[] };
+    }
+    const mapped = mapValuesToBoard(item.values, columns, (targetCols as BoardColumn[]) ?? []);
+    setItems((is) => is.filter((i) => i.id !== id));
+    const res = await run(
+      sb()
+        .from("items")
+        .update({ board_id: targetBoardId, group_id: targetGroupId, values: mapped.values, position: Date.now() / 1e6 })
+        .eq("id", id)
+    );
+    return { ok: !res.error, dropped: mapped.dropped };
+  };
+
   const duplicateItem = (id: string) => {
     const item = items.find((i) => i.id === id);
     if (item) return addItem(item.group_id, `${item.name} (copy)`, item.values);
@@ -204,6 +225,7 @@ export function useBoard(boardId: string) {
     setValue,
     deleteItem,
     duplicateItem,
+    moveItemToBoard,
   };
 }
 
