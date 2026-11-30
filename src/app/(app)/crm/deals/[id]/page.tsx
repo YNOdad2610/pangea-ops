@@ -59,7 +59,7 @@ export default function DealPage({ params }: { params: Promise<{ id: string }> }
   const stage = stages.find((s) => s.id === deal.stage_id);
 
   return (
-    <div className="mx-auto max-w-6xl p-6">
+    <div className="mx-auto max-w-6xl p-3 sm:p-6">
       <Link href="/crm/deals" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-indigo-600">
         <ArrowLeft size={14} /> Deals
       </Link>
