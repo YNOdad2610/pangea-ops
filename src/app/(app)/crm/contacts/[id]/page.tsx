@@ -39,7 +39,7 @@ export default function ContactPage({ params }: { params: Promise<{ id: string }
   if (!c) return <div className="p-8 text-slate-400">Loading…</div>;
 
   return (
-    <div className="mx-auto max-w-6xl p-6">
+    <div className="mx-auto max-w-6xl p-3 sm:p-6">
       <Link href="/crm/contacts" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-indigo-600">
         <ArrowLeft size={14} /> Contacts
       </Link>
