@@ -53,7 +53,7 @@ export default function CompanyPage({ params }: { params: Promise<{ id: string }
   ].join(",");
 
   return (
-    <div className="mx-auto max-w-6xl p-6">
+    <div className="mx-auto max-w-6xl p-3 sm:p-6">
       <Link href="/crm/companies" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-indigo-600">
         <ArrowLeft size={14} /> Companies
       </Link>
