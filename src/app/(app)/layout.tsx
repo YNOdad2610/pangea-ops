@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { serverSupabase } from "@/lib/supabase/server";
 import { TeamProvider } from "@/lib/team";
-import Sidebar from "@/components/Sidebar";
+import AppShell from "@/components/AppShell";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const sb = await serverSupabase();
@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { data: profile } = await sb.from("profiles").select("is_active").eq("id", user.id).maybeSingle();
   if (!profile?.is_active) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-6">
+      <main className="flex min-h-screen items-center justify-center p-3 sm:p-6">
         <div className="card max-w-md p-8 text-center">
           <h1 className="text-lg font-semibold">Waiting for access</h1>
           <p className="mt-2 text-sm text-slate-500">
@@ -30,10 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <TeamProvider userId={user.id}>
-      <div className="flex h-screen overflow-hidden">
-        <Sidebar />
-        <main className="flex-1 overflow-auto">{children}</main>
-      </div>
+      <AppShell>{children}</AppShell>
     </TeamProvider>
   );
 }
