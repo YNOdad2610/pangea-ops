@@ -25,7 +25,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-8">
+    <div className="mx-auto max-w-2xl space-y-6 p-4 sm:p-8">
       <h1 className="text-2xl font-semibold">Settings</h1>
       {msg && <p className="rounded bg-indigo-50 p-2 text-sm text-indigo-800">{msg}</p>}
       <section className="card space-y-3 p-5">
