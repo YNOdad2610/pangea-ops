@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase/client";
 import { Avatar, useTeam } from "@/lib/team";
 import type { Board } from "@/lib/types";
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
   const path = usePathname();
   const { me } = useTeam();
   const [boards, setBoards] = useState<Board[]>([]);
@@ -31,8 +31,9 @@ export default function Sidebar() {
     return (
       <Link
         href={href}
+        onClick={onNavigate}
         className={clsx(
-          "flex items-center gap-2 truncate rounded-md px-2 py-1.5 text-sm",
+          "flex items-center gap-2 truncate rounded-md px-2 py-2 text-sm md:py-1.5",
           active ? "bg-indigo-50 font-medium text-indigo-700" : "text-slate-600 hover:bg-slate-100"
         )}
       >
@@ -43,7 +44,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
+    <aside className="flex w-full shrink-0 flex-col border-r border-slate-200 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:w-60 md:pt-0 md:pb-0">
       <div className="px-4 py-4 text-lg font-bold">
         <span className="text-indigo-600">Pangea</span> Ops
       </div>
@@ -67,7 +68,7 @@ export default function Sidebar() {
       <div className="flex items-center gap-2 border-t border-slate-200 p-3">
         <Avatar profile={me} size={28} />
         <div className="min-w-0 flex-1 truncate text-sm">{me?.full_name ?? me?.email}</div>
-        <Link href="/settings" className="text-slate-400 hover:text-slate-700" title="Settings">
+        <Link href="/settings" onClick={onNavigate} className="text-slate-400 hover:text-slate-700" title="Settings">
           <Settings size={16} />
         </Link>
         <form action="/auth/signout" method="post">
