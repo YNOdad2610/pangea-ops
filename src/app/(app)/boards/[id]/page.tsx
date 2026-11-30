@@ -7,6 +7,8 @@ import { supabase } from "@/lib/supabase/client";
 import { useTeam } from "@/lib/team";
 import { useBoard } from "@/components/board/useBoard";
 import GroupTable from "@/components/board/GroupTable";
+import GroupCards from "@/components/board/GroupCards";
+import { useIsMobile } from "@/lib/useIsMobile";
 import KanbanView from "@/components/board/KanbanView";
 import ItemPanel from "@/components/board/ItemPanel";
 
@@ -15,6 +17,7 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
   const router = useRouter();
   const api = useBoard(id);
   const { me } = useTeam();
+  const mobile = useIsMobile();
   const [view, setView] = useState<"table" | "kanban">("table");
   const [query, setQuery] = useState("");
   const [mine, setMine] = useState(false);
@@ -59,13 +62,13 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
   if (api.error || !api.board) return <div className="p-8 text-slate-500">{api.error ?? "Board not found."}</div>;
 
   return (
-    <div className="p-6">
-      <header className="mb-4">
+    <div className="p-3 sm:p-6">
+      <header className="mb-3 sm:mb-4">
         <div className="flex items-center gap-2">
           <span className="text-2xl">{api.board.icon}</span>
           <input
             key={api.board.name}
-            className="flex-1 bg-transparent text-2xl font-semibold outline-none"
+            className="min-w-0 flex-1 bg-transparent text-xl font-semibold outline-none sm:text-2xl"
             defaultValue={api.board.name}
             onBlur={(e) => e.target.value.trim() && api.updateBoard({ name: e.target.value.trim() })}
           />
@@ -90,10 +93,10 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
         />
       </header>
 
-      <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+      <div className="mb-4 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3 sm:mb-5">
         <div className="mr-2 flex rounded-md border border-slate-200 bg-white p-0.5">
           <ViewBtn active={view === "table"} onClick={() => setView("table")} icon={<Table2 size={14} />}>
-            Main table
+            {mobile ? "List" : "Main table"}
           </ViewBtn>
           <ViewBtn active={view === "kanban"} onClick={() => setView("kanban")} icon={<Columns3 size={14} />}>
             Kanban
@@ -102,10 +105,10 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
         <button className="btn btn-primary" onClick={() => groups[0] && api.addItem(groups[0].id, "New item")}>
           <Plus size={14} /> New item
         </button>
-        <div className="relative">
+        <div className="relative order-last w-full sm:order-none sm:w-auto">
           <Search size={14} className="absolute left-2 top-2 text-slate-400" />
           <input
-            className="input w-52 pl-7"
+            className="input w-full pl-7 sm:w-52"
             placeholder="Search items"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -140,6 +143,20 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
       </div>
 
       {view === "table" &&
+        mobile &&
+        groups.map((g) => (
+          <GroupCards
+            key={g.id}
+            group={g}
+            items={visible.filter((i) => i.group_id === g.id)}
+            api={api}
+            updateCounts={updateCounts}
+            onOpenItem={setOpenItem}
+          />
+        ))}
+
+      {view === "table" &&
+        !mobile &&
         groups.map((g) => (
           <GroupTable
             key={g.id}
