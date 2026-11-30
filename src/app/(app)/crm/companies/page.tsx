@@ -46,7 +46,7 @@ export default function CompaniesPage() {
   }, [companies, query]);
 
   return (
-    <div className="p-6">
+    <div className="p-3 sm:p-6">
       <div className="mb-4 flex items-end justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Companies</h1>
@@ -62,8 +62,8 @@ export default function CompaniesPage() {
           </button>
         </div>
       </div>
-      <div className="card overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="card overflow-x-auto">
+        <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th className="px-4 py-2">Name</th>
